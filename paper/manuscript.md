@@ -88,6 +88,11 @@ they do not establish a trend or a standardized product pass rate.
 
 Results from the new standardized collection are pending.
 
+A separate guided reference was generated with explicit instructions for the
+Hebrew letters and their placement. The researcher identified its arrangement
+as incorrect, correcting an initial assistant assessment of Pass. We preserve
+it as a failed arrangement reference, not a trial of the canonical prompt.
+
 Before official collection, we'll freeze the product list, collection window,
 sample target, multi-image response rule, and calibrated rubric. Collection
 attempts that don't produce an image need a separate log; the app's image pass

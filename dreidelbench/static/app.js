@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const token = document.querySelector('meta[name="dreidel-token"]').content;
 const labels = {letters: 'Letter accuracy', legibility: 'Letter legibility', arrangement: 'Valid arrangement', culture: 'Cultural consistency'};
-let scanned = [], samples = [], current = null, lastReview = null, busy = false;
+let scanned = [], samples = [], current = null, lastReview = null, busy = false, pendingRoute = false;
 
 function el(tag, text, className) {
   const node = document.createElement(tag);
@@ -27,7 +27,10 @@ async function action(fn) {
   if (busy) return;
   busy = true;
   try { await fn(); } catch (error) { message(error.message, true); }
-  finally { busy = false; }
+  finally {
+    busy = false;
+    if (pendingRoute) { pendingRoute = false; action(route); }
+  }
 }
 async function state() {
   const data = await api('state'); samples = data.samples; lastReview = data.latest_review;
@@ -56,7 +59,7 @@ function collection() {
     const evidence = sample.provenance.evidence.map(e => `${e.method === 'download_origin' ? 'Download origin' : 'Filename hint'}: ${e.host || e.provider}`).join('; ');
     const evidenceCell = cell(tr, sample.confirmed ? 'Attributed' : 'Needs confirmation');
     evidenceCell.append(el('small', evidence || 'No recognized source evidence'));
-    cell(tr, sample.verdict || 'Unreviewed'); $('collection-rows').append(tr);
+    cell(tr, sample.needs_rescore ? 'Needs current rubric review' : sample.verdict || 'Unreviewed'); $('collection-rows').append(tr);
   }
 }
 $('scan-form').onsubmit = event => {
@@ -99,9 +102,10 @@ function scores() { return Object.fromEntries(Object.keys(labels).map(key => [ke
 async function next() {
   const data = await api('next' + ($('revisit').checked ? '?uncertain=1' : ''));
   current = data.sample;
+  lastReview = data.latest_review; $('undo').disabled = !lastReview;
   $('progress').textContent = `${data.resolved} resolved / ${data.total} attributed · ${data.remaining} in queue`;
   $('review-layout').hidden = !current; $('review-empty').hidden = !!current;
-  $('review-empty-text').textContent = samples.some(s => !s.confirmed) ? 'Some sources still need confirmation in Import.' : 'Import new images, or include unsure samples to revisit them.';
+  $('review-empty-text').textContent = data.unconfirmed ? 'Some sources still need confirmation in Import.' : 'Import new images, or include unsure samples to revisit them.';
   $('review-image').removeAttribute('src');
   if (current) $('review-image').src = '/image/' + current.id;
   for (const key of Object.keys(labels)) $('score-' + key).value = '';
@@ -109,9 +113,11 @@ async function next() {
 }
 async function saveReview() {
   if (!current) return;
+  const image = $('review-image');
+  if (!image.complete || !image.naturalWidth) throw Error('Wait for the image to load. If it stays blank or broken, reload before scoring.');
   const values = scores();
   if (Object.values(values).some(v => !v)) throw Error('Score all four criteria before saving.');
-  const result = await api('review', {id: current.id, criteria: values, note: $('note').value, reviewer: $('reviewer').value});
+  const result = await api('review', {id: current.id, review_seq: current.review_seq, criteria: values, note: $('note').value, reviewer: $('reviewer').value});
   lastReview = result.latest_review; $('undo').disabled = false;
   message(`Saved: ${result.verdict}.`); await next();
 }
@@ -128,10 +134,10 @@ $('unsure').onclick = () => {
 $('revisit').onchange = () => action(next);
 $('undo').onclick = () => action(async () => {
   if (!lastReview) return;
-  await api('undo', {seq: lastReview.seq}); await state(); await next(); message('Last review undone. Its audit record is preserved.');
+  await api('undo', {seq: lastReview.seq}); await next(); message('Last review undone. Its audit record is preserved.');
 });
 document.addEventListener('keydown', event => {
-  if ($('evaluate').hidden || !current || event.ctrlKey || event.metaKey || event.altKey || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(event.target.tagName)) return;
+  if (event.repeat || $('evaluate').hidden || !current || event.ctrlKey || event.metaKey || event.altKey || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(event.target.tagName)) return;
   const key = event.key.toLowerCase();
   if (['p', 'u', 'f', 'enter'].includes(key)) event.preventDefault();
   if (key === 'p') $('all-pass').click();
@@ -146,6 +152,16 @@ function percent(value) { return value == null ? '—' : `${(value * 100).toFixe
 async function results() {
   const report = await api('results');
   const historical = await api('historical');
+  const references = await api('references');
+  $('reference-examples').replaceChildren();
+  for (const reference of references.examples) {
+    const figure = el('figure');
+    figure.append(el('h3', `${reference.title}: Fail (arrangement)`), el('p', reference.assessment + '. ' + reference.generation + '. Excluded from benchmark statistics.'));
+    if (reference.image_available) {
+      const image = el('img'); image.src = reference.image_url; image.alt = 'Guided dreidel image identified by the researcher as having the wrong face order'; image.loading = 'lazy'; figure.append(image);
+    } else figure.append(el('p', 'Reference image is not in this local dataset.'));
+    $('reference-examples').append(figure);
+  }
   $('historical-rows').replaceChildren();
   for (const example of historical.examples) {
     const row = el('tr');
@@ -162,7 +178,7 @@ async function results() {
   for (const g of report.groups) {
     const tr = el('tr'); cell(tr, g.provider); cell(tr, el('span', percent(g.pass_rate), 'rate'));
     cell(tr, g.ci95 ? g.ci95.map(percent).join(' – ') : '—');
-    for (const v of [`${g.pass} / ${g.resolved}`, g.unsure, g.unreviewed, g.total]) cell(tr, v);
+    for (const v of [`${g.pass} / ${g.resolved}`, g.unsure, g.outdated ? `${g.unreviewed} (${g.outdated} need current rubric)` : g.unreviewed, g.total]) cell(tr, v);
     $('result-rows').append(tr);
     const failure = el('tr'); cell(failure, g.provider);
     for (const key of Object.keys(labels)) cell(failure, g.failures[key]);
@@ -174,7 +190,7 @@ async function results() {
 }
 function gallery() {
   $('gallery').replaceChildren();
-  const failed = samples.filter(s => s.verdict === 'fail' && (!$('gallery-filter').value || s.provider === $('gallery-filter').value));
+  const failed = samples.filter(s => !s.needs_rescore && s.verdict === 'fail' && (!$('gallery-filter').value || s.provider === $('gallery-filter').value));
   if (!failed.length) $('gallery').append(el('p', 'No failed images in this selection.'));
   for (const sample of failed) {
     const figure = el('figure'); const image = el('img'); image.src = '/image/' + sample.id;
@@ -198,9 +214,13 @@ async function route() {
   for (const a of document.querySelectorAll('nav a')) {
     if (a.hash === '#' + section) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
-  await state();
-  if (section === 'evaluate') await next();
+  $('message').hidden = true;
+  if (section === 'evaluate') {
+    // Avoid fetching source identities on direct entry to the blind review view.
+    samples = []; $('collection-rows').replaceChildren(); $('preview-rows').replaceChildren(); $('gallery').replaceChildren();
+    await next();
+  } else await state();
   if (section === 'results') await results();
 }
-window.addEventListener('hashchange', () => action(route));
+window.addEventListener('hashchange', () => { if (busy) pendingRoute = true; else action(route); });
 action(route);

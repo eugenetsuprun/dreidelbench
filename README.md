@@ -62,6 +62,8 @@ flowchart TD
 5. **Inspect results.** Pass rates, 95% Wilson intervals, unresolved counts,
    failure categories, failed-image galleries, and CSV/JSON exports update from
    saved reviews. Only each sample's latest non-undone review counts.
+   Reviews made under an older rubric return to the queue and are excluded from
+   current-rubric statistics until rescored; their history remains intact.
 
 The research draft is in [paper/manuscript.md](paper/manuscript.md).
 Read the [collection protocol](methodology/collection.md) and
@@ -102,6 +104,15 @@ The original shared screenshot shows both images together. It lives locally at
 `data/historical/gemini-2024-2026.png` and is displayed unchanged in the app.
 Cloning the code doesn't transfer that private dataset file. Audit JSON includes
 the historical records; the standardized-results CSV remains separate.
+
+## Guided reference
+
+A generated dreidel made with explicit Hebrew-letter instructions was initially
+presented as a pass, then corrected by the researcher: its face order is wrong.
+The Results screen preserves it as **Fail — arrangement**, under Guided
+references. It is not a canonical-prompt trial and never enters benchmark
+statistics. Its image and full generation prompt are kept locally in
+`data/references/guided-dreidel.png` and `data/references/guided-dreidel.json`.
 
 ## Scope
 

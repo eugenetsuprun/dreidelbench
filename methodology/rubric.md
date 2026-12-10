@@ -58,7 +58,9 @@ This is a single-researcher MVP, not an inter-rater agreement system.
 ## Reporting
 
 Primary metric: pass / (pass + fail), using the latest non-undone review per
-sample. Always show unresolved, unreviewed, and unconfirmed counts alongside it.
+sample only when it uses the current rubric. Earlier-rubric reviews remain in
+history but return to the queue for rescoring and are excluded from current
+statistics. Always show unresolved, unreviewed, and unconfirmed counts alongside it.
 Missing images and refusals are not in this denominator. Report them separately
 from the collection attempt log. Failure categories overlap.
 

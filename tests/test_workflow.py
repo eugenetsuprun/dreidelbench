@@ -53,8 +53,8 @@ class Workflow(unittest.TestCase):
         self.assertIsNone(self.store.next_sample()['sample'])
         self.store.confirm(sample['id'], 'Gemini')
         resumed = Store(self.root / 'data')
-        self.assertEqual(resumed.next_sample()['sample'], {'id': sample['id']})
-        self.assertEqual(set(resumed.next_sample()['sample']), {'id'})
+        self.assertEqual(resumed.next_sample()['sample'], {'id': sample['id'], 'review_seq': None})
+        self.assertEqual(set(resumed.next_sample()['sample']), {'id', 'review_seq'})
         self.assertEqual(self.import_all()['duplicates'], 2)
 
     def test_changed_preview_file_is_rejected(self):
@@ -77,6 +77,8 @@ class Workflow(unittest.TestCase):
             hint = attribution('Gemini_Generated_Image_abc.png')
             self.assertEqual(hint['provider'], 'Gemini')
             self.assertFalse(hint['confirmed'])
+        with patch('os.getxattr', return_value=plistlib.dumps(['file://gemini.google.com/local.png']), create=True):
+            self.assertIsNone(attribution('image.png')['provider'])
 
     def test_invalid_images_and_symlinks_skipped(self):
         (self.incoming / 'bad.png').write_bytes(b'<svg>not an image</svg>')
@@ -153,6 +155,57 @@ class Workflow(unittest.TestCase):
         self.store.review(ids[0], unsure, 'Still unresolved')
         self.assertEqual(self.store.next_sample(True)['sample']['id'], ids[1])
 
+    def test_guided_reference_is_failure_and_never_a_benchmark_sample(self):
+        example = self.store.references()['examples'][0]
+        self.assertEqual((example['verdict'], example['failure']), ('fail', 'arrangement'))
+        self.assertFalse(example['benchmark_sample'])
+        self.assertEqual(self.store.report()['groups'], [])
+
+    def test_malformed_imports_and_internal_references_are_rejected(self):
+        for files in (None, [], 'wrong'):
+            with self.assertRaises(ValueError):
+                self.store.import_files(files)
+        for entry in (None, [], 'wrong', {'path': 12}, {}):
+            self.assertEqual(len(self.store.import_files([entry])['errors']), 1)
+        for options in ({'tier': ''}, {'model': []}, {'batch': None}, {'generation_date': 12}):
+            with self.assertRaises(ValueError):
+                self.store.import_files([{}], **options)
+        reference = self.store.root / 'reference.png'
+        reference.write_bytes(png())
+        result = self.store.import_files([{'path': str(reference), 'sha256': hashlib.sha256(png()).hexdigest()}])
+        self.assertEqual(result['imported'], 0)
+        self.assertIn('reference', result['errors'][0]['error'])
+
+    def test_stale_tab_cannot_overwrite_a_review(self):
+        self.add()
+        self.import_all()
+        sid = self.store.samples()[0]['id']
+        self.store.confirm(sid, 'Gemini')
+        criteria = dict.fromkeys(['letters', 'legibility', 'arrangement', 'culture'], 'pass')
+        saved = self.store.review(sid, criteria, expected_review_seq=None)
+        with self.assertRaisesRegex(ValueError, 'another tab'):
+            self.store.review(sid, {**criteria, 'letters': 'fail'}, expected_review_seq=None)
+        self.assertEqual(len(self.store.export()['reviews']), 1)
+        self.assertEqual(self.store.latest_review(), saved['latest_review'])
+
+    def test_old_rubric_review_requeues_without_changing_history(self):
+        self.add()
+        self.import_all()
+        sid = self.store.samples()[0]['id']
+        self.store.confirm(sid, 'Gemini')
+        criteria = dict.fromkeys(['letters', 'legibility', 'arrangement', 'culture'], 'pass')
+        self.store.review(sid, criteria)
+        with self.store.connect() as db:
+            db.execute("UPDATE reviews SET rubric='0.1-pilot'")
+        group = self.store.report()['groups'][0]
+        self.assertEqual((group['outdated'], group['unreviewed'], group['resolved']), (1, 1, 0))
+        self.assertIsNone(group['pass_rate'])
+        queued = self.store.next_sample()['sample']
+        self.assertEqual(queued['id'], sid)
+        self.store.review(sid, criteria, expected_review_seq=queued['review_seq'])
+        self.assertEqual(self.store.report()['groups'][0]['pass_rate'], 1)
+        self.assertEqual(self.store.export()['reviews'][0]['rubric'], '0.1-pilot')
+
     def test_http_full_flow_and_cross_site_protection(self):
         self.add()
         server = make_server(self.store, 0)
@@ -173,6 +226,7 @@ class Workflow(unittest.TestCase):
             token = re.search(rb'name="dreidel-token" content="([^"]+)"', html)[1].decode()
             headers = {'Content-Type': 'application/json', 'X-Dreidel-Token': token}
             self.assertEqual(request('GET', '/api/state')[0], 403)
+            self.assertEqual(request('GET', '/api/state', headers={'X-Dreidel-Token': '\u00ff'})[0], 403)
             self.assertEqual(request('POST', '/api/scan', {'path': str(self.incoming)}, {**headers, 'Origin': 'https://evil.test'})[0], 403)
             self.assertEqual(request('GET', '/', headers={'Host': 'evil.test'})[0], 403)
             _, scanned = request('POST', '/api/scan', {'path': str(self.incoming)}, headers)
@@ -182,11 +236,14 @@ class Workflow(unittest.TestCase):
             sid = self.store.samples()[0]['id']
             self.assertEqual(request('POST', '/api/confirm', {'id': sid, 'provider': 'Gemini'}, headers)[0], 200)
             _, next_data = request('GET', '/api/next', headers=headers)
-            self.assertEqual(json.loads(next_data)['sample'], {'id': sid})
+            self.assertEqual(json.loads(next_data)['sample'], {'id': sid, 'review_seq': None})
             self.assertEqual(request('GET', '/image/' + sid)[1], png())
             self.assertEqual(request('GET', '/image/../../etc/passwd')[0], 404)
             criteria = dict.fromkeys(['letters', 'legibility', 'arrangement', 'culture'], 'pass')
-            self.assertEqual(request('POST', '/api/review', {'id': sid, 'criteria': criteria}, headers)[0], 200)
+            self.assertEqual(request('POST', '/api/import', {'files': [None]}, headers)[0], 200)
+            self.assertEqual(request('POST', '/api/import', {'files': []}, headers)[0], 400)
+            self.assertEqual(request('POST', '/api/review', {'id': sid, 'criteria': criteria, 'review_seq': None}, headers)[0], 200)
+            self.assertEqual(request('POST', '/api/review', {'id': sid, 'criteria': criteria, 'review_seq': None}, headers)[0], 400)
             _, exported = request('GET', '/api/export?format=json', headers=headers)
             self.assertEqual(json.loads(exported)['report']['groups'][0]['pass_rate'], 1)
         finally:

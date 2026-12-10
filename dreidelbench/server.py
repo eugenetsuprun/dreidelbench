@@ -51,7 +51,7 @@ def make_server(store, port=8787):
             return True
 
         def authenticated(self):
-            if not hmac.compare_digest(self.headers.get("X-Dreidel-Token", ""), token):
+            if not hmac.compare_digest(self.headers.get("X-Dreidel-Token", "").encode(), token.encode()):
                 self.send({"error": "Reload the page to reconnect"}, status=403)
                 return False
             return True
@@ -73,6 +73,8 @@ def make_server(store, port=8787):
                         self.send(store.report())
                     elif route == "/api/historical":
                         self.send(store.historical())
+                    elif route == "/api/references":
+                        self.send(store.references())
                     elif route == "/api/export":
                         fmt = parse_qs(parsed.query).get("format", ["json"])[0]
                         if fmt == "csv":
@@ -81,8 +83,9 @@ def make_server(store, port=8787):
                             self.send(json.dumps(store.export(), ensure_ascii=False, indent=2), "application/octet-stream", filename="dreidelbench-audit.json")
                     else:
                         self.send({"error": "Not found"}, status=404)
-                elif route == "/historical/gemini-2024-2026.png":
-                    source = store.root / "historical" / "gemini-2024-2026.png"
+                elif route in ("/historical/gemini-2024-2026.png", "/reference/guided-dreidel.png"):
+                    source = (store.root / "historical" / "gemini-2024-2026.png" if route.startswith("/historical/")
+                              else store.root / "references" / "guided-dreidel.png")
                     if source.is_file():
                         self.send(source.read_bytes(), "image/png")
                     else:
@@ -128,8 +131,8 @@ def make_server(store, port=8787):
                     store.confirm(body["id"], body["provider"])
                     result = {"ok": True}
                 elif route == "/api/review":
-                    result = store.review(body["id"], body["criteria"], body.get("note", ""), body.get("reviewer", "Researcher"))
-                    result["latest_review"] = store.latest_review()
+                    result = store.review(body["id"], body["criteria"], body.get("note", ""), body.get("reviewer", "Researcher"),
+                                          expected_review_seq=body["review_seq"])
                 elif route == "/api/undo":
                     store.undo(body["seq"])
                     result = {"ok": True}
