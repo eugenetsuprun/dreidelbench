@@ -274,6 +274,17 @@ class Store:
             row = db.execute("SELECT seq, sample_id FROM reviews WHERE undone=0 ORDER BY seq DESC LIMIT 1").fetchone()
             return dict(row) if row else None
 
+    def historical(self):
+        return {
+            "examples": [{"year": year, "provider": "Gemini", "tier": "Free",
+                          "verdict": "fail", "assessment": "Researcher-provided overall verdict",
+                          "criteria": None, "generation_conditions": "Not standardized or fully recorded"}
+                         for year in (2024, 2026)],
+            "image_available": (self.root / "historical" / "gemini-2024-2026.png").is_file(),
+            "image_url": "/historical/gemini-2024-2026.png",
+            "note": "Historical benchmarks are reported separately from standardized collection results.",
+        }
+
     def report(self):
         groups = {}
         with self.connect() as db:
@@ -308,7 +319,8 @@ class Store:
             corrections = [dict(r) for r in db.execute("SELECT * FROM attributions ORDER BY seq")]
         for r in reviews:
             r["criteria"] = json.loads(r["criteria"])
-        return {"report": self.report(), "samples": self.samples(), "reviews": reviews, "attributions": corrections}
+        return {"report": self.report(), "samples": self.samples(), "reviews": reviews,
+                "attributions": corrections, "historical": self.historical()}
 
     def csv(self):
         output = io.StringIO()

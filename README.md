@@ -69,7 +69,7 @@ Read the [collection protocol](methodology/collection.md) and
 
 ## A few practical limits
 
-- This is a pilot tool. No actual benchmark data or results ship with it.
+- This is a pilot tool. No standardized collection samples or scores ship with it.
 - Exact-byte duplicate downloads count once. Visually identical re-encodings
   are not detected; independent generations producing identical bytes also
   collapse, so keep a separate attempt log if that happens.
@@ -84,7 +84,24 @@ Read the [collection protocol](methodology/collection.md) and
   and rejects cross-site API requests. Do not expose it through a tunnel.
 - Raw audit JSON contains local paths and download-origin URLs. Keep it private.
 - Back up the entire data directory with the app stopped. Git ignores datasets
-  and reports. Historical Gemini examples are not included.
+  and reports, including the historical screenshot.
+
+## Historical benchmarks
+
+| Year | Product | Tier | Result |
+|---|---|---|---|
+| 2024 | Gemini | Free | Fail |
+| 2026 | Gemini | Free | Fail |
+
+Both verdicts are supplied by the researcher. These examples are shown in the
+Results screen as historical benchmarks, separately from standardized samples.
+Their full generation conditions weren't recorded, and no individual criterion
+scores are claimed. They don't enter the new collection's pass-rate denominator.
+
+The original shared screenshot shows both images together. It lives locally at
+`data/historical/gemini-2024-2026.png` and is displayed unchanged in the app.
+Cloning the code doesn't transfer that private dataset file. Audit JSON includes
+the historical records; the standardized-results CSV remains separate.
 
 ## Scope
 

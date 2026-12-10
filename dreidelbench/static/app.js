@@ -145,6 +145,16 @@ document.addEventListener('keydown', event => {
 function percent(value) { return value == null ? '—' : `${(value * 100).toFixed(1)}%`; }
 async function results() {
   const report = await api('results');
+  const historical = await api('historical');
+  $('historical-rows').replaceChildren();
+  for (const example of historical.examples) {
+    const row = el('tr');
+    for (const value of [example.year, example.provider, example.tier, 'Fail', example.assessment]) cell(row, value);
+    $('historical-rows').append(row);
+  }
+  $('historical-image').hidden = !historical.image_available;
+  $('historical-missing').hidden = historical.image_available;
+  if (historical.image_available) $('historical-image').src = historical.image_url;
   $('result-summary').textContent = report.groups.length ? `${samples.length} images collected. ${report.unattributed} awaiting source confirmation.` : 'No attributed samples yet. Import images and confirm their sources to begin.';
   for (const id of ['result-rows', 'failure-rows', 'cohorts']) $(id).replaceChildren();
   const selected = $('gallery-filter').value;

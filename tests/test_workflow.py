@@ -127,6 +127,19 @@ class Workflow(unittest.TestCase):
         self.assertAlmostEqual(high, .2775328, places=6)
         self.assertAlmostEqual(wilson(10, 10)[1], 1)
 
+    def test_historical_fails_stay_separate_from_standardized_results(self):
+        historical = self.store.historical()
+        self.assertEqual([e['year'] for e in historical['examples']], [2024, 2026])
+        self.assertTrue(all(e['verdict'] == 'fail' and e['criteria'] is None for e in historical['examples']))
+        self.assertFalse(historical['image_available'])
+        folder = self.store.root / 'historical'
+        folder.mkdir()
+        (folder / 'gemini-2024-2026.png').write_bytes(png())
+        self.assertTrue(self.store.historical()['image_available'])
+        self.assertEqual(self.store.report()['groups'], [])
+        self.assertEqual(self.store.samples(), [])
+        self.assertEqual(len(self.store.export()['historical']['examples']), 2)
+
     def test_unsure_queue_revisits_oldest_review_first(self):
         for i in range(2):
             self.add(f'{i}.png', i)

@@ -1,6 +1,6 @@
 # DreidelBench: can consumer AI draw a dreidel?
 
-Draft · December 2026 · No benchmark results collected yet
+Draft · December 2026 · Historical examples; standardized collection pending
 
 ## Introduction
 
@@ -74,7 +74,19 @@ don't erase earlier decisions.
 
 ## Results
 
-Pending. No model scores or sample counts are claimed in this draft.
+Two historical examples are available:
+
+| Year | Product | Tier | Overall result |
+|---|---|---|---|
+| 2024 | Gemini | Free | Fail |
+| 2026 | Gemini | Free | Fail |
+
+These are the researcher's assessments of the images in the original shared
+screenshot. We haven't assigned per-criterion scores or established their full
+generation conditions. They are historical benchmarks, reported separately;
+they do not establish a trend or a standardized product pass rate.
+
+Results from the new standardized collection are pending.
 
 Before official collection, we'll freeze the product list, collection window,
 sample target, multi-image response rule, and calibrated rubric. Collection
@@ -98,7 +110,8 @@ image. It can also collapse truly independent generations that return identical
 bytes. Within-attempt correlation and collection selection can make the simple
 intervals too optimistic.
 
-The historical Gemini images discussed during planning are examples, not data.
+The historical Gemini benchmarks have incomplete generation records and
+researcher-provided overall verdicts. They are not pooled with new samples.
 There are no publication or redistribution claims here. The repository and raw
 data remain private while the method develops.
 

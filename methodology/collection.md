@@ -52,6 +52,9 @@ Example attempt log (keep alongside the dataset, outside version control):
 attempt_id,product,tier,model_shown,generation_date,outcome,downloaded_file,notes
 ```
 
-Historical Gemini screenshots from 2024–2026 were discussion examples only.
-They are excluded from calibration and official results unless a new study
-explicitly defines a separate historical dataset.
+The 2024 and 2026 Gemini Free images are included as historical benchmarks,
+both marked Fail by the researcher. The original shared screenshot contains
+both. Keep it in the local dataset at `historical/gemini-2024-2026.png`.
+Their generation conditions weren't standardized or fully recorded, so report
+them separately from the new collection and don't pool them into its pass rate.
+No per-criterion scores or exact generation dates are inferred.
