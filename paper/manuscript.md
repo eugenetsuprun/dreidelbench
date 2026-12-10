@@ -60,7 +60,8 @@ We don't require all four faces to be visible.
 
 The face order follows the phrase: נ → ג → ה → ש (nes gadol haya sham), or
 נ → ג → ה → פ (nes gadol haya po). We account for rotation and viewpoint.
-A visible contradiction fails; one visible face is N/A. If the image's
+A visible contradiction fails. With one visible face, only arrangement is N/A;
+the image can still pass if the other criteria pass. If the image's
 perspective or lettering prevents a confident judgment, it gets an Unsure score
 and a note.
 The full decision rules are in [rubric.md](../methodology/rubric.md).

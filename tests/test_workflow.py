@@ -98,7 +98,7 @@ class Workflow(unittest.TestCase):
         for sid in ids:
             self.store.confirm(sid, 'ChatGPT')
         good = dict.fromkeys(['letters', 'legibility', 'arrangement', 'culture'], 'pass')
-        self.store.review(ids[0], good)
+        self.store.review(ids[0], {**good, 'arrangement': 'na'})
         bad = {**good, 'letters': 'fail', 'culture': 'fail', 'arrangement': 'unsure'}
         self.store.review(ids[1], bad)
         self.store.review(ids[2], {**good, 'arrangement': 'unsure'}, 'Need a reference')

@@ -32,8 +32,10 @@ accounting for the viewing angle. Rotation changes which face appears first;
 it doesn't change the cyclic sequence. Judge the faces on the object rather
 than treating screen left-to-right order as the face sequence.
 
-Fail a visible contradiction. A single visible face is N/A because it supplies
-no sequence to judge. Use Unsure only when the depiction itself prevents a
+Fail a visible contradiction. With one visible face, arrangement is N/A because
+there is no sequence to judge. The image can still pass if the visible letter
+is correct and legible and the cultural context is consistent. A single-face
+view may look unusual, but that alone is not a failure. Use Unsure only when the depiction itself prevents a
 confident judgment, such as unclear perspective or lettering. Do not infer
 hidden faces. Repeated letters on distinct faces also fail letter accuracy.
 
