@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="dreidel-token" content="__TOKEN__">
+  <title>DreidelBench</title><link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header><a class="brand" href="#import"><span class="mark" aria-hidden="true">ד</span>DreidelBench</a>
+    <nav aria-label="Main"><a href="#import">Import</a><a href="#evaluate">Evaluate</a><a href="#results">Results</a></nav>
+    <span class="local">Local research workspace</span>
+  </header>
+  <main>
+    <div id="message" role="status" aria-live="polite" hidden></div>
+    <section id="import" hidden>
+      <div class="intro"><h1>One prompt.<br>A closer look.</h1><p>Can consumer AI draw a culturally accurate dreidel? Collect the first answer, then judge it without the brand attached.</p></div>
+      <div class="prompt"><div><span>The benchmark prompt</span><blockquote>Generate a coloring page of a dreidel.</blockquote></div><button id="copy">Copy prompt</button></div>
+      <h2>Bring your downloads</h2><p>Generate and download images manually in a fresh chat, using the free tier and default model. Choose a file or folder, then select the images to import.</p>
+      <form id="scan-form" class="path-form"><label for="path">Local file or folder</label><div class="inline"><input id="path" value="~/Downloads" required><button>Preview files</button></div><small>Folder scans include immediate files only. Your originals stay where they are.</small></form>
+      <div id="preview" hidden><h3>Choose benchmark images</h3><p>Only select images generated with the exact prompt and collection protocol. Unrelated downloads are not benchmark samples.</p>
+        <div class="scroll"><table><thead><tr><th><input id="select-all" type="checkbox" aria-label="Select all new images"></th><th>File</th><th>Source evidence</th><th>Status</th></tr></thead><tbody id="preview-rows"></tbody></table></div>
+        <div class="fields"><label>Batch name<input id="batch" placeholder="December pilot"></label><label>Generation date, if known<input id="generation-date" type="date"></label><label>Tier<input id="tier" value="Free" required></label><label>Model shown, if any<input id="model" placeholder="Default (not recorded)"></label></div>
+        <p class="muted">Import time is recorded separately. A file’s date does not establish when an image was generated.</p><button id="import-selected">Import selected images</button><p id="scan-errors"></p>
+      </div>
+      <div class="section-heading"><h2>Collection</h2><span id="collection-count"></span></div>
+      <p id="collection-empty">No images yet. Preview a download to start.</p>
+      <div class="scroll"><table id="collection-table" hidden><thead><tr><th>Original file</th><th>Product</th><th>Attribution</th><th>Review</th></tr></thead><tbody id="collection-rows"></tbody></table></div>
+    </section>
+    <section id="evaluate" hidden>
+      <div class="section-heading"><div><h1>Look at the image.</h1><p>Judge accuracy, not artistic quality.</p></div><span id="progress"></span></div>
+      <div class="inline review-tools"><label>Reviewer<input id="reviewer" value="Researcher"></label><label class="checkbox"><input id="revisit" type="checkbox"> Include unsure samples</label><button id="undo" class="secondary" disabled>Undo last review</button></div>
+      <div id="review-empty" class="empty" hidden><h2>No images waiting.</h2><p id="review-empty-text"></p><a href="#import">Go to Import</a></div>
+      <div id="review-layout" class="review-layout" hidden>
+        <div class="image-stage"><img id="review-image" alt="Anonymous dreidel benchmark sample"><span>Product identity hidden</span></div>
+        <form id="review-form"><h2>Does it look right?</h2><p>Pass every applicable criterion. Use N/A when too little is visible to judge arrangement; use Unsure for an ambiguous case.</p>
+          <div id="criteria"></div>
+          <label>Notes<textarea id="note" rows="3" placeholder="What looks wrong, or what needs a second look?"></textarea></label>
+          <div class="review-actions"><button id="all-pass" type="button">All pass <kbd>P</kbd></button><button class="secondary">Save scores <kbd>Enter</kbd></button><button id="unsure" type="button" class="secondary">Unsure <kbd>U</kbd></button></div>
+          <small>F marks the first unscored criterion as Fail. Add the relevant failure categories, then save. All pass sets all four criteria to Pass.</small>
+          <details><summary>Scoring guide</summary><p>Valid letter sets: נ ג ה ש, or נ ג ה פ. Judge only visible information. A single face cannot establish order. Don’t fail an arrangement just because it differs from an assumed clockwise sequence.</p><p>If an existing uncertainty concerns arrangement only, mark that criterion Unsure and score the others normally. Ignore style, decoration, and minor geometry differences. In-image watermarks may reveal the product despite this interface hiding its name.</p></details>
+        </form>
+      </div>
+    </section>
+    <section id="results" hidden>
+      <div class="section-heading"><div><h1>How often does it get it right?</h1><p id="result-summary"></p></div><div class="inline"><button data-export="csv" class="secondary">Export CSV</button><button data-export="json" class="secondary">Export audit JSON</button></div></div>
+      <p>Pass rate = passes ÷ resolved reviews. Unsure, unreviewed, and unconfirmed sources stay outside that denominator. Intervals show 95% Wilson confidence intervals.</p>
+      <div class="scroll"><table><thead><tr><th>Product</th><th>Pass rate</th><th>95% interval</th><th>Pass / resolved</th><th>Unsure</th><th>Unreviewed</th><th>Total</th></tr></thead><tbody id="result-rows"></tbody></table></div>
+      <h2>Where it went wrong</h2><p>One image can fail more than one criterion.</p><div class="scroll"><table><thead><tr><th>Product</th><th>Letters</th><th>Legibility</th><th>Arrangement</th><th>Culture</th></tr></thead><tbody id="failure-rows"></tbody></table></div>
+      <details><summary>Collection conditions</summary><div id="cohorts"></div><p>Product summaries pool recorded dates and configurations. Compare like conditions; these are descriptive pilot results, not a significance ranking.</p></details>
+      <div class="section-heading"><h2>Review failed images</h2><label>Product<select id="gallery-filter"><option value="">All products</option></select></label></div><p>Source names are visible in this gallery. Evaluate pending images before browsing it.</p><div id="gallery" class="gallery"></div>
+    </section>
+  </main>
+  <footer>DreidelBench <span>One prompt. Free consumer products. Human judgment.</span><span>Rubric 0.1 · Pilot</span></footer>
+</body></html>
