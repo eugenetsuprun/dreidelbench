@@ -11,7 +11,9 @@ Use the standard library unless a real requirement justifies a dependency.
 - Human evaluation is blind, with pass/fail/unsure and four criteria:
   letter accuracy, legibility, arrangement, and cultural consistency.
 - Ignore artistic quality, coloring suitability, and minor geometry differences.
-- Do not treat uncertain arrangement conventions as established facts.
+- Arrangement follows נ → ג → ה → ש (nes gadol haya sham), or
+  נ → ג → ה → פ (nes gadol haya po), in that order around the dreidel.
+  Account for rotation and viewpoint; a single visible face is N/A.
 - Keep historical Gemini examples out of the benchmark.
 - Write casually and precisely. Avoid academic padding and invented findings.
 - Keep datasets, download metadata, database files, and exports out of Git.

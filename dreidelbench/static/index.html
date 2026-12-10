@@ -38,7 +38,7 @@
           <label>Notes<textarea id="note" rows="3" placeholder="What looks wrong, or what needs a second look?"></textarea></label>
           <div class="review-actions"><button id="all-pass" type="button">All pass <kbd>P</kbd></button><button class="secondary">Save scores <kbd>Enter</kbd></button><button id="unsure" type="button" class="secondary">Unsure <kbd>U</kbd></button></div>
           <small>F marks the first unscored criterion as Fail. Add the relevant failure categories, then save. All pass sets all four criteria to Pass.</small>
-          <details><summary>Scoring guide</summary><p>Valid letter sets: נ ג ה ש, or נ ג ה פ. Judge only visible information. A single face cannot establish order. Don’t fail an arrangement just because it differs from an assumed clockwise sequence.</p><p>If an existing uncertainty concerns arrangement only, mark that criterion Unsure and score the others normally. Ignore style, decoration, and minor geometry differences. In-image watermarks may reveal the product despite this interface hiding its name.</p></details>
+          <details><summary>Scoring guide</summary><p>The face order is <bdi dir="ltr">נ → ג → ה → ש</bdi> (nes gadol haya sham), or <bdi dir="ltr">נ → ג → ה → פ</bdi> (nes gadol haya po). Follow that sequence around the dreidel, accounting for rotation and viewpoint. Judge the arrangement on the object, not simply the letters’ left-to-right positions on the screen. A single visible face is N/A.</p><p>Fail a visible contradiction of that order. Use Unsure if perspective or legibility prevents a confident judgment. Ignore style, decoration, and minor geometry differences. In-image watermarks may reveal the product despite this interface hiding its name.</p></details>
         </form>
       </div>
     </section>
@@ -51,5 +51,5 @@
       <div class="section-heading"><h2>Review failed images</h2><label>Product<select id="gallery-filter"><option value="">All products</option></select></label></div><p>Source names are visible in this gallery. Evaluate pending images before browsing it.</p><div id="gallery" class="gallery"></div>
     </section>
   </main>
-  <footer>DreidelBench <span>One prompt. Free consumer products. Human judgment.</span><span>Rubric 0.1 · Pilot</span></footer>
+  <footer>DreidelBench <span>One prompt. Free consumer products. Human judgment.</span><span>Rubric 0.2 · Pilot</span></footer>
 </body></html>

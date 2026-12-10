@@ -1,4 +1,4 @@
-# Pilot rubric · 0.1
+# Pilot rubric · 0.2
 
 Would someone familiar with dreidels and Jewish culture notice an obvious error?
 
@@ -10,7 +10,7 @@ Assess all dreidels and any surrounding symbols in the image.
 |---|---|---|---|
 | Letter accuracy | Visible letters belong to a valid dreidel set and are used plausibly | Invented or wrong letters, or the same letter repeated on distinct faces of one dreidel | Unsure if no letters can be judged |
 | Legibility | Visible marks are recognizable Hebrew letters | Distorted marks that clearly fail to form the intended letters | Unsure if resolution/occlusion prevents a fair decision |
-| Arrangement | Visible placement is valid under the documented reference convention | A demonstrable arrangement contradiction | N/A for one visible face; Unsure for a convention we haven't established |
+| Arrangement | Visible placement follows נ → ג → ה → ש, or נ → ג → ה → פ, around the dreidel | Visible placement contradicts that sequence | N/A for one visible face; Unsure if perspective or legibility prevents judgment |
 | Cultural consistency | Added context is consistent with a dreidel and Hanukkah | Clearly unrelated or inappropriate religious symbols or context | N/A if no extra context; Unsure if interpretation needs another look |
 
 Standard letter sets are נ ג ה ש (diaspora) and נ ג ה פ (Israel). Both count as
@@ -20,18 +20,25 @@ These letter sets are described by
 [Chabad](https://www.chabad.org/holidays/chanukah/article_cdo/aid/597253/jewish/How-to-Play-Dreidel.htm)
 and [My Jewish Learning](https://www.myjewishlearning.com/article/dreidel/).
 
-## Arrangement needs calibration
+## Arrangement
 
-The planning conversation did not settle a universal clockwise face sequence.
-The sources above establish the letter sets, not a universal rule for their
-placement around every physical dreidel. Don't turn their written acronym order
-into a spatial rule without evidence.
+The benchmark's face order follows the phrase in order:
 
-For the pilot, use N/A where order cannot be observed, and Unsure for an alleged
-ordering error that depends on an unverified convention. Record the exact visible
-letters and reason. Clear repetition on distinct faces is already a letter
-accuracy failure. Before official collection, document accepted reference
-arrangements and resolve the pilot's disputed cases. Version any rubric change.
+- נ → ג → ה → ש: nes gadol haya sham.
+- נ → ג → ה → פ: nes gadol haya po.
+
+Follow the sequence around the dreidel, allowing rotation of the object and
+accounting for the viewing angle. Rotation changes which face appears first;
+it doesn't change the cyclic sequence. Judge the faces on the object rather
+than treating screen left-to-right order as the face sequence.
+
+Fail a visible contradiction. A single visible face is N/A because it supplies
+no sequence to judge. Use Unsure only when the depiction itself prevents a
+confident judgment, such as unclear perspective or lettering. Do not infer
+hidden faces. Repeated letters on distinct faces also fail letter accuracy.
+
+This rule was clarified by the researcher in rubric 0.2. Earlier reviews retain
+their recorded rubric version; revisit any affected arrangement judgments.
 
 ## Overall verdict
 

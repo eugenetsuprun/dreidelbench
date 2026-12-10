@@ -58,9 +58,11 @@ Both the diaspora and Israeli letter sets are valid for this prompt:
 and [My Jewish Learning](https://www.myjewishlearning.com/article/dreidel/).
 We don't require all four faces to be visible.
 
-The exact arrangement conventions still need pilot calibration. We won't fail
-an image just because its faces differ from an assumed clockwise sequence.
-Ambiguous cases get a note and stay unresolved until we establish the rule.
+The face order follows the phrase: נ → ג → ה → ש (nes gadol haya sham), or
+נ → ג → ה → פ (nes gadol haya po). We account for rotation and viewpoint.
+A visible contradiction fails; one visible face is N/A. If the image's
+perspective or lettering prevents a confident judgment, it gets an Unsure score
+and a note.
 The full decision rules are in [rubric.md](../methodology/rubric.md).
 
 ### Analysis
