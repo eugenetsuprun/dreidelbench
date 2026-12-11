@@ -8,7 +8,7 @@
 </head>
 <body>
   <header><a class="brand" href="#import"><span class="mark" aria-hidden="true">ד</span>DreidelBench</a>
-    <nav aria-label="Main"><a href="#import">Import</a><a href="#evaluate">Evaluate</a><a href="#results">Results</a></nav>
+    <nav aria-label="Main"><a href="#import">Import</a><a href="#evaluate">Evaluate</a><a href="#review">Review scores</a><a href="#results">Results</a></nav>
     <span class="local">Local research workspace</span>
   </header>
   <main>
@@ -30,6 +30,7 @@
     <section id="evaluate" hidden>
       <div class="section-heading"><div><h1>Look at the image.</h1><p>Judge accuracy, not artistic quality.</p></div><span id="progress"></span></div>
       <div class="inline review-tools"><label>Reviewer<input id="reviewer" value="Researcher"></label><button id="undo" class="secondary" disabled>Undo last review</button></div>
+      <p id="editing-context" hidden>Revisiting a saved sample. Changes add a new review and preserve previous scores. <a href="#review">Back to all samples</a></p>
       <div id="review-empty" class="empty" hidden><h2>No images waiting.</h2><p id="review-empty-text"></p><a href="#import">Go to Import</a></div>
       <div id="review-layout" class="review-layout" hidden>
         <div class="image-stage"><img id="review-image" alt="Anonymous dreidel benchmark sample"><span>Product identity hidden</span></div>
@@ -52,8 +53,14 @@
             <div class="review-actions"><button id="save-fail" type="submit" disabled>Save fail</button></div>
           </div>
           <details><summary>Scoring guide</summary><p>Any checked reason fails the whole illustration. Judge visible details. A single visible face can pass. The order around the dreidel is <bdi dir="ltr">נ → ג → ה → ש</bdi> or <bdi dir="ltr">נ → ג → ה → פ</bdi>, accounting for rotation and viewpoint.</p><p>Ignore artistic style and minor geometry differences.</p></details>
+          <details id="review-history" hidden><summary>Previous scores and notes</summary><div id="review-history-entries"></div></details>
         </form>
       </div>
+    </section>
+    <section id="review" hidden>
+      <h1>Review your scores.</h1><p>Browse every sample, check its saved reasons and notes, and edit its score. Product names are visible here; use Evaluate for blind scoring. Saving updates live results; previously exported graphics and reports keep their old scores.</p>
+      <div class="inline review-tools"><label>Product<select id="annotation-provider"><option value="">All products</option></select></label><label>Score<select id="annotation-verdict"><option value="">All scores</option><option value="pass">Pass</option><option value="fail">Fail</option><option value="unsure">Unsure</option><option value="unreviewed">Unreviewed</option></select></label><span id="annotation-count" role="status"></span></div>
+      <div id="annotation-gallery" class="gallery"></div>
     </section>
     <section id="results" hidden>
       <div class="section-heading"><div><h1>How often does it get it right?</h1><p id="result-summary"></p></div><div class="inline"><button data-export="csv" class="secondary">Export CSV</button><button data-export="json" class="secondary">Export audit JSON</button></div></div>

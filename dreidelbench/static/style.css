@@ -8,3 +8,5 @@
 #reasons label { display: flex; align-items: center; gap: .65rem; padding: .4rem 0; }
 #reasons input { flex: none; margin: 0; }
 #fail[aria-expanded="true"] { border-color: var(--bad); color: var(--bad); }
+
+#annotation-gallery figcaption p{white-space:pre-wrap;overflow-wrap:anywhere;margin:.6rem 0}#review-history-entries p{white-space:pre-wrap}#annotation-gallery a img{display:block}#annotation-gallery figcaption a{display:inline-block;padding:.5rem 0}

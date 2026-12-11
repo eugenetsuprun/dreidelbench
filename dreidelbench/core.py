@@ -259,6 +259,35 @@ class Store:
             row["needs_rescore"] = bool(row["review_rubric"] and row["review_rubric"] != RUBRIC_VERSION)
         return rows
 
+    def annotated_samples(self):
+        with self.connect() as db:
+            db.execute("BEGIN")
+            reviews = {r["sample_id"]: dict(r) for r in db.execute("SELECT * FROM reviews WHERE undone=0 ORDER BY seq")}
+            records = []
+            for sample in self.samples(db):
+                review = reviews.get(sample["id"])
+                records.append({"id": sample["id"], "provider": sample["provider"],
+                    "filename": sample["original_name"], "confirmed": bool(sample["confirmed"]),
+                    "verdict": review["verdict"] if review else None,
+                    "criteria": json.loads(review["criteria"]) if review else {},
+                    "note": review["note"] if review else "", "needs_rescore": sample["needs_rescore"]})
+        return records
+
+    def sample_review(self, sample_id):
+        text_field(sample_id, "Sample ID", 80, required=True)
+        with self.connect() as db:
+            db.execute("BEGIN")
+            sample = db.execute("SELECT id, confirmed FROM samples WHERE id=?", (sample_id,)).fetchone()
+            if not sample:
+                raise ValueError("Sample not found")
+            history = [dict(r) for r in db.execute("SELECT seq,criteria,verdict,note,reviewer,rubric,created_at,undone FROM reviews WHERE sample_id=? ORDER BY seq DESC", (sample_id,))]
+        for review in history:
+            review["criteria"] = json.loads(review["criteria"])
+        current = next((r for r in history if not r["undone"]), None)
+        # Keep identity hidden even when revisiting a sample directly.
+        return {"latest_review": self.latest_review(), "sample": {"id": sample_id, "confirmed": bool(sample["confirmed"]),
+                "review_seq": current["seq"] if current else None}, "review": current, "history": history}
+
     def next_sample(self, uncertain=False):
         with self.connect() as db:
             db.execute("BEGIN")

@@ -193,6 +193,31 @@ class Workflow(unittest.TestCase):
         self.assertEqual(self.store.report()['groups'][0]['pass_rate'], 1)
         self.assertEqual(self.store.export()['reviews'][0]['rubric'], '0.1-pilot')
 
+    def test_reopen_and_revise_saved_annotations_preserves_history(self):
+        self.add()
+        self.import_all()
+        sid = self.store.samples()[0]['id']
+        self.store.confirm(sid, 'Gemini')
+        criteria = dict.fromkeys(['letters', 'legibility', 'arrangement', 'culture'], 'pass')
+        first = self.store.review(sid, criteria, note='Initial assessment', expected_review_seq=None)
+        opened = self.store.sample_review(sid)
+        self.assertEqual(opened['review']['note'], 'Initial assessment')
+        self.assertNotIn('provider', opened['sample'])
+        self.assertNotIn('filename', opened['sample'])
+        self.assertEqual(len(opened['history']), 1)
+        second = self.store.review(sid, {**criteria, 'arrangement': 'fail'}, note='Wrong order', expected_review_seq=opened['sample']['review_seq'])
+        revised = self.store.sample_review(sid)
+        self.assertEqual([r['verdict'] for r in revised['history']], ['fail', 'pass'])
+        self.assertEqual(revised['history'][1]['seq'], first['latest_review']['seq'])
+        self.assertEqual(self.store.annotated_samples()[0]['note'], 'Wrong order')
+        report = self.store.report()['groups'][0]
+        self.assertEqual((report['total'], report['fail'], report['pass']), (1, 1, 0))
+        self.store.undo(second['latest_review']['seq'])
+        self.assertEqual(self.store.sample_review(sid)['review']['note'], 'Initial assessment')
+        self.assertEqual(self.store.report()['groups'][0]['pass'], 1)
+        with self.assertRaisesRegex(ValueError, 'not found'):
+            self.store.sample_review('missing')
+
     def test_http_full_flow_and_cross_site_protection(self):
         self.add()
         server = make_server(self.store, 0)
@@ -213,6 +238,7 @@ class Workflow(unittest.TestCase):
             token = re.search(rb'name="dreidel-token" content="([^"]+)"', html)[1].decode()
             headers = {'Content-Type': 'application/json', 'X-Dreidel-Token': token}
             self.assertEqual(request('GET', '/api/state')[0], 403)
+            self.assertEqual(request('GET', '/api/annotations')[0], 403)
             self.assertEqual(request('GET', '/api/state', headers={'X-Dreidel-Token': '\u00ff'})[0], 403)
             self.assertEqual(request('POST', '/api/scan', {'path': str(self.incoming)}, {**headers, 'Origin': 'https://evil.test'})[0], 403)
             self.assertEqual(request('GET', '/', headers={'Host': 'evil.test'})[0], 403)
@@ -231,6 +257,12 @@ class Workflow(unittest.TestCase):
             self.assertEqual(request('POST', '/api/import', {'files': []}, headers)[0], 400)
             self.assertEqual(request('POST', '/api/review', {'id': sid, 'criteria': criteria, 'review_seq': None}, headers)[0], 200)
             self.assertEqual(request('POST', '/api/review', {'id': sid, 'criteria': criteria, 'review_seq': None}, headers)[0], 400)
+            status, sample = request('GET', '/api/sample?id=' + sid, headers=headers)
+            self.assertEqual(status, 200)
+            self.assertEqual(json.loads(sample)['review']['verdict'], 'pass')
+            status, annotations = request('GET', '/api/annotations', headers=headers)
+            self.assertEqual(status, 200)
+            self.assertEqual(json.loads(annotations)['samples'][0]['provider'], 'Gemini')
             _, exported = request('GET', '/api/export?format=json', headers=headers)
             self.assertEqual(json.loads(exported)['report']['groups'][0]['pass_rate'], 1)
         finally:

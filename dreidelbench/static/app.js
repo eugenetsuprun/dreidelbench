@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const token = document.querySelector('meta[name="dreidel-token"]').content;
 const labels = {letters: 'Letter accuracy', legibility: 'Letter legibility', arrangement: 'Valid arrangement', culture: 'Cultural consistency'};
-let scanned = [], samples = [], current = null, lastReview = null, busy = false, pendingRoute = false;
+let scanned = [], samples = [], annotations = [], current = null, editingID = null, lastReview = null, busy = false, pendingRoute = false;
 
 function el(tag, text, className) {
   const node = document.createElement(tag);
@@ -92,10 +92,10 @@ $('copy').onclick = () => action(async () => { await navigator.clipboard.writeTe
 
 const reasonBoxes = [...document.querySelectorAll('input[name="reason"]')];
 
-function showReasons(show) {
+function showReasons(show, focus = true) {
   $('fail-fields').hidden = !show;
   $('fail').setAttribute('aria-expanded', String(show));
-  if (show) reasonBoxes[0].focus();
+  if (show && focus) reasonBoxes[0].focus();
 }
 function updateFailButton() {
   $('save-fail').disabled = !reasonBoxes.some(box => box.checked);
@@ -103,6 +103,8 @@ function updateFailButton() {
 for (const box of reasonBoxes) box.onchange = updateFailButton;
 
 async function next() {
+  $('undo').textContent = 'Undo last review';
+  $('editing-context').hidden = true; $('review-history').hidden = true;
   const data = await api('next');
   current = data.sample;
   lastReview = data.latest_review; $('undo').disabled = !lastReview;
@@ -117,6 +119,59 @@ async function next() {
   updateFailButton();
 }
 
+async function loadSample(id) {
+  const data = await api('sample?id=' + encodeURIComponent(id));
+  lastReview = data.latest_review;
+  $('undo').textContent = 'Undo latest edit';
+  $('undo').disabled = !lastReview || lastReview.sample_id !== id;
+  current = data.sample;
+  if (!current.confirmed) throw Error('Confirm this sample’s source in Import before scoring it.');
+  $('editing-context').hidden = false;
+  $('review-layout').hidden = false; $('review-empty').hidden = true;
+  $('progress').textContent = data.review ? `Saved score: ${data.review.verdict}` : 'Unreviewed sample';
+  $('review-image').src = '/image/' + current.id;
+  $('review-form').reset();
+  $('note').value = data.review?.note || '';
+  $('reviewer').value = data.review?.reviewer || 'Researcher';
+  for (const box of reasonBoxes) box.checked = data.review?.criteria[box.value] === 'fail';
+  showReasons(true, false); updateFailButton();
+  $('review-history').hidden = !data.history.length;
+  $('review-history-entries').replaceChildren();
+  for (const review of data.history) {
+    const reasons = Object.entries(review.criteria).filter(([, value]) => value !== 'pass').map(([key, value]) => `${labels[key]}: ${value}`).join('; ');
+    $('review-history-entries').append(el('p', `${review.verdict}${review.undone ? ' (undone)' : ''} · ${review.reviewer} · ${new Date(review.created_at).toLocaleString()} · ${review.rubric}${reasons ? '\n' + reasons : ''}${review.note ? '\n' + review.note : ''}`));
+  }
+}
+
+async function loadAnnotations() {
+  const data = await api('annotations'); annotations = data.samples;
+  const selected = $('annotation-provider').value;
+  $('annotation-provider').replaceChildren(new Option('All products', ''));
+  for (const provider of [...new Set(annotations.map(sample => sample.provider).filter(Boolean))].sort()) $('annotation-provider').append(new Option(provider, provider));
+  $('annotation-provider').value = selected; renderAnnotations();
+}
+function renderAnnotations() {
+  const provider = $('annotation-provider').value, verdict = $('annotation-verdict').value;
+  const shown = annotations.filter(sample => (!provider || sample.provider === provider) && (!verdict || (sample.verdict || 'unreviewed') === verdict));
+  $('annotation-count').textContent = `${shown.length} of ${annotations.length} samples`;
+  $('annotation-gallery').replaceChildren();
+  if (!shown.length) $('annotation-gallery').append(el('p', 'No samples match this selection.'));
+  for (const sample of shown) {
+    const figure = el('figure');
+    const imageLink = el('a'); imageLink.href = '#evaluate?sample=' + encodeURIComponent(sample.id);
+    const image = el('img'); image.src = '/image/' + sample.id; image.alt = `${sample.provider || 'Unknown product'} sample`; image.loading = 'lazy'; imageLink.append(image);
+    const caption = el('figcaption'); caption.append(el('strong', `${sample.provider || 'Unknown product'} · ${sample.verdict || 'Unreviewed'}`), el('p', sample.filename));
+    const reasons = Object.entries(sample.criteria).filter(([, value]) => value !== 'pass').map(([key, value]) => `${labels[key]}: ${value}`).join('; ');
+    caption.append(el('p', reasons || (sample.verdict ? 'All criteria passed.' : 'No saved scores.')));
+    if (sample.note) caption.append(el('p', sample.note));
+    if (sample.needs_rescore) caption.append(el('p', 'Review uses an older rubric.'));
+    const edit = el('a', sample.verdict ? 'Edit score and notes' : 'Score this sample'); edit.href = imageLink.href;
+    caption.append(edit); figure.append(imageLink, caption); $('annotation-gallery').append(figure);
+  }
+}
+$('annotation-provider').onchange = renderAnnotations;
+$('annotation-verdict').onchange = renderAnnotations;
+
 async function saveReview(verdict) {
   if (!current) return;
   const image = $('review-image');
@@ -125,10 +180,10 @@ async function saveReview(verdict) {
   if (verdict === 'fail' && !reasons.size) throw Error('Select at least one failure reason.');
   const criteria = Object.fromEntries(Object.keys(labels).map(key => [key, reasons.has(key) ? 'fail' : 'pass']));
   const result = await api('review', {id: current.id, review_seq: current.review_seq, criteria,
-    note: verdict === 'fail' ? $('note').value : '', reviewer: $('reviewer').value});
+    note: $('note').value, reviewer: $('reviewer').value});
   lastReview = result.latest_review;
   message(`Saved ${result.verdict}.`);
-  await next();
+  if (editingID) await loadSample(editingID); else await next();
 }
 $('review-form').onsubmit = event => {
   event.preventDefault();
@@ -138,7 +193,9 @@ $('pass').onclick = () => action(() => saveReview('pass'));
 $('fail').onclick = () => showReasons(true);
 $('undo').onclick = () => action(async () => {
   if (!lastReview) return;
-  await api('undo', {seq: lastReview.seq}); await next(); message('Last review undone.');
+  await api('undo', {seq: lastReview.seq});
+  if (editingID) await loadSample(editingID); else await next();
+  message('Last review undone.');
 });
 document.addEventListener('keydown', event => {
   if (event.repeat || $('evaluate').hidden || !current || event.ctrlKey || event.metaKey || event.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
@@ -199,17 +256,20 @@ for (const button of document.querySelectorAll('[data-export]')) button.onclick 
   message(format === 'json' ? 'Audit exported. It includes original local paths and download metadata.' : 'Results exported.');
 });
 async function route() {
-  const section = ['import', 'evaluate', 'results'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'import';
-  for (const id of ['import', 'evaluate', 'results']) $(id).hidden = section !== id;
+  const [requested, query = ''] = location.hash.slice(1).split('?');
+  const section = ['import', 'evaluate', 'review', 'results'].includes(requested) ? requested : 'import';
+  editingID = section === 'evaluate' ? new URLSearchParams(query).get('sample') : null;
+  for (const id of ['import', 'evaluate', 'review', 'results']) $(id).hidden = section !== id;
   for (const a of document.querySelectorAll('nav a')) {
     if (a.hash === '#' + section) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
   $('message').hidden = true;
   if (section === 'evaluate') {
     // Avoid fetching source identities on direct entry to the blind review view.
-    samples = []; $('collection-rows').replaceChildren(); $('preview-rows').replaceChildren(); $('gallery').replaceChildren();
-    await next();
-  } else await state();
+    samples = []; annotations = []; $('collection-rows').replaceChildren(); $('preview-rows').replaceChildren(); $('gallery').replaceChildren(); $('annotation-gallery').replaceChildren();
+    if (editingID) await loadSample(editingID); else await next();
+  } else if (section === 'review') await loadAnnotations();
+  else await state();
   if (section === 'results') await results();
 }
 window.addEventListener('hashchange', () => { if (busy) pendingRoute = true; else action(route); });

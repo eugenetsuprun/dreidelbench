@@ -69,6 +69,10 @@ def make_server(store, port=8787):
                         self.send({"samples": store.samples(), "latest_review": store.latest_review(), "prompt": PROMPT})
                     elif route == "/api/next":
                         self.send(store.next_sample(parse_qs(parsed.query).get("uncertain") == ["1"]))
+                    elif route == "/api/annotations":
+                        self.send({"samples": store.annotated_samples()})
+                    elif route == "/api/sample":
+                        self.send(store.sample_review(parse_qs(parsed.query).get("id", [""])[0]))
                     elif route == "/api/results":
                         self.send(store.report())
                     elif route == "/api/references":
