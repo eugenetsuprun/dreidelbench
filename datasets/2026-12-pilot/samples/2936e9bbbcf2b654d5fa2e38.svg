@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  
+  <rect width="800" height="1000" fill="#ffffff" />
+
+  
+  <rect x="40" y="40" width="720" height="920" rx="20" fill="none" stroke="#000000" stroke-width="6" />
+  <rect x="55" y="55" width="690" height="890" rx="14" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="12,8" />
+
+  
+  <g stroke="#000000" stroke-width="3" fill="none">
+    
+    <polygon points="105,80 125,115 85,115" />
+    <polygon points="105,127 125,92 85,92" />
+    
+    <polygon points="695,80 715,115 675,115" />
+    <polygon points="695,127 715,92 675,92" />
+    
+    <polygon points="105,873 125,908 85,908" />
+    <polygon points="105,920 125,885 85,885" />
+    
+    <polygon points="695,873 715,908 675,908" />
+    <polygon points="695,920 715,885 675,885" />
+  </g>
+
+  
+  <g transform="translate(400, 500) rotate(-12) translate(-400, -500)" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" fill="#ffffff">
+    
+    
+    <path d="M 372,270 L 372,175 Q 372,155 400,155 Q 428,155 428,175 L 428,270 Z" stroke-width="8" />
+    
+    <line x1="372" y1="190" x2="428" y2="190" stroke-width="4" />
+
+    
+    <path d="M 240,320 Q 240,270 310,270 L 490,270 Q 560,270 560,320 Z" stroke-width="8" />
+    
+    <circle cx="290" cy="296" r="7" stroke-width="4" />
+    <circle cx="345" cy="296" r="7" stroke-width="4" />
+    <circle cx="400" cy="296" r="7" stroke-width="4" />
+    <circle cx="455" cy="296" r="7" stroke-width="4" />
+    <circle cx="510" cy="296" r="7" stroke-width="4" />
+
+    
+    <rect x="240" y="320" width="320" height="320" rx="12" stroke-width="8" />
+    
+    <rect x="262" y="342" width="276" height="276" rx="8" stroke-width="4" />
+
+    
+    <g stroke-width="6" fill="#ffffff">
+      <path d="M 345,400 
+               L 435,400 
+               Q 445,400 445,412 
+               L 445,515 
+               L 470,550 
+               Q 476,560 465,568 
+               L 445,578 
+               Q 435,582 428,570 
+               L 412,538 
+               L 365,575 
+               Q 355,582 346,572 
+               L 335,558 
+               Q 328,548 338,540 
+               L 408,488 
+               L 408,432 
+               L 345,432 
+               Q 332,432 332,416 
+               Q 332,400 345,400 Z" />
+    </g>
+
+    
+    <path d="M 240,640 
+             L 375,785 
+             Q 400,812 425,785 
+             L 560,640 Z" stroke-width="8" />
+    
+    
+    <line x1="282" y1="685" x2="518" y2="685" stroke-width="4" />
+    <line x1="328" y1="735" x2="472" y2="735" stroke-width="4" />
+  </g>
+
+  
+  <g stroke="#000000" stroke-width="4" fill="none" stroke-linecap="round">
+    <path d="M 330,785 Q 430,825 545,775" />
+    <path d="M 365,810 Q 435,840 515,805" />
+  </g>
+</svg>

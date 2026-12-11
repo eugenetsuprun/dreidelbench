@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 1100" width="850" height="1100">
+  
+  <rect width="850" height="1100" fill="#ffffff" />
+  
+  
+  <rect x="35" y="35" width="780" height="1030" rx="20" fill="none" stroke="#000000" stroke-width="6" />
+  <rect x="50" y="50" width="750" height="1000" rx="14" fill="none" stroke="#000000" stroke-width="2.5" stroke-dasharray="12 6" />
+
+  
+  <g stroke="#000000" stroke-width="3" fill="none" stroke-linejoin="round">
+    
+    <polygon points="105,75 130,120 80,120" />
+    <polygon points="105,135 130,90 80,90" />
+    
+    <polygon points="745,75 770,120 720,120" />
+    <polygon points="745,135 770,90 720,90" />
+    
+    <polygon points="105,965 130,1010 80,1010" />
+    <polygon points="105,1025 130,980 80,980" />
+    
+    <polygon points="745,965 770,1010 720,1010" />
+    <polygon points="745,1025 770,980 720,980" />
+  </g>
+
+  
+  <g stroke="#000000" stroke-width="6" fill="#ffffff" stroke-linejoin="round" stroke-linecap="round">
+    
+    
+    <path d="M 390,260 L 390,155 C 390,130 460,130 460,155 L 460,260" />
+    <ellipse cx="425" cy="155" rx="35" ry="12" />
+
+    
+    <polygon points="425,210 625,310 425,410 225,310" />
+
+    
+    <polygon points="225,310 425,410 425,730 225,630" />
+
+    
+    <polygon points="425,410 625,310 625,630 425,730" />
+
+    
+    <polygon points="248,345 402,422 402,695 248,618" stroke-width="3" />
+    <polygon points="448,422 602,345 602,618 448,695" stroke-width="3" />
+
+    
+    <path d="M 225,630 L 425,730 L 625,630 C 570,780 460,855 425,890 C 390,855 280,780 225,630 Z" />
+    
+    <line x1="425" y1="730" x2="425" y2="890" stroke-width="4" />
+  </g>
+
+  
+  <g stroke="#000000" stroke-width="4.5" fill="#ffffff" stroke-linejoin="round">
+    
+    
+    <g transform="translate(275, 435) skewY(26.5)">
+      <path d="M 15,0 L 85,0 L 85,155 L 0,155 L 0,125 L 55,125 L 55,30 L 15,30 Z" />
+    </g>
+
+    
+    <g transform="translate(475, 480) skewY(-26.5)">
+      <path d="M 15,0 L 85,0 L 85,115 L 105,155 L 75,155 L 60,120 L 35,155 L 5,155 L 55,90 L 55,30 L 15,30 Z" />
+    </g>
+  </g>
+
+  
+  <g stroke="#000000" stroke-width="4" fill="#ffffff" stroke-linecap="round">
+    
+    <path d="M 330,895 C 370,925 480,925 520,895" fill="none" />
+    <path d="M 290,925 C 360,965 490,965 560,925" fill="none" />
+
+    
+    <ellipse cx="185" cy="880" rx="55" ry="28" />
+    <path d="M 130,880 L 130,900 A 55,28 0 0,0 240,900 L 240,880" />
+    <ellipse cx="185" cy="880" rx="42" ry="20" stroke-width="2" />
+
+    
+    <ellipse cx="665" cy="880" rx="55" ry="28" />
+    <path d="M 610,880 L 610,900 A 55,28 0 0,0 720,900 L 720,880" />
+    <ellipse cx="665" cy="880" rx="42" ry="20" stroke-width="2" />
+  </g>
+</svg>

@@ -266,8 +266,11 @@ class Store:
                 (SELECT verdict FROM reviews WHERE sample_id=s.id AND undone=0 ORDER BY seq DESC LIMIT 1) verdict,
                 (SELECT rubric FROM reviews WHERE sample_id=s.id AND undone=0 ORDER BY seq DESC LIMIT 1) rubric,
                 (SELECT MAX(seq) FROM reviews WHERE sample_id=s.id AND undone=0) last_review
-                FROM samples s WHERE confirmed=1 ORDER BY (last_review IS NOT NULL), last_review, review_order""").fetchall()
-            latest = db.execute("SELECT seq, sample_id FROM reviews WHERE undone=0 ORDER BY seq DESC LIMIT 1").fetchone()
+                FROM samples s WHERE confirmed=1
+                ORDER BY CASE WHEN rubric=? THEN 1 ELSE 0 END,
+                         CASE WHEN rubric=? THEN last_review END, review_order""",
+                (RUBRIC_VERSION, RUBRIC_VERSION)).fetchall()
+            latest = db.execute("SELECT seq, sample_id FROM reviews WHERE undone=0 AND rubric=? ORDER BY seq DESC LIMIT 1", (RUBRIC_VERSION,)).fetchone()
             unconfirmed = db.execute("SELECT COUNT(*) FROM samples WHERE confirmed=0").fetchone()[0]
         rows = [dict(r) for r in rows]
         for row in rows:
@@ -318,26 +321,15 @@ class Store:
             raise ValueError("Review ID must be an integer")
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
-            row = db.execute("SELECT seq FROM reviews WHERE undone=0 ORDER BY seq DESC LIMIT 1").fetchone()
+            row = db.execute("SELECT seq FROM reviews WHERE undone=0 AND rubric=? ORDER BY seq DESC LIMIT 1", (RUBRIC_VERSION,)).fetchone()
             if not row or row[0] != seq:
                 raise ValueError("Only the latest saved review can be undone; refresh the page")
             db.execute("UPDATE reviews SET undone=1 WHERE seq=?", (seq,))
 
     def latest_review(self):
         with self.connect() as db:
-            row = db.execute("SELECT seq, sample_id FROM reviews WHERE undone=0 ORDER BY seq DESC LIMIT 1").fetchone()
+            row = db.execute("SELECT seq, sample_id FROM reviews WHERE undone=0 AND rubric=? ORDER BY seq DESC LIMIT 1", (RUBRIC_VERSION,)).fetchone()
             return dict(row) if row else None
-
-    def historical(self):
-        return {
-            "examples": [{"year": year, "provider": "Gemini", "tier": "Free",
-                          "verdict": "fail", "assessment": "Researcher-provided overall verdict",
-                          "criteria": None, "generation_conditions": "Not standardized or fully recorded"}
-                         for year in (2024, 2026)],
-            "image_available": (self.root / "historical" / "gemini-2024-2026.png").is_file(),
-            "image_url": "/historical/gemini-2024-2026.png",
-            "note": "Historical benchmarks are reported separately from standardized collection results.",
-        }
 
     def references(self):
         return {"examples": [{"title": "Guided dreidel generation", "verdict": "fail",
@@ -390,7 +382,7 @@ class Store:
         for r in reviews:
             r["criteria"] = json.loads(r["criteria"])
         return {"report": report, "samples": samples, "reviews": reviews,
-                "attributions": corrections, "historical": self.historical(), "references": self.references()}
+                "attributions": corrections, "references": self.references()}
 
     def csv(self):
         output = io.StringIO()

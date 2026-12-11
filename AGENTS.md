@@ -14,9 +14,6 @@ Use the standard library unless a real requirement justifies a dependency.
 - Arrangement follows נ → ג → ה → ש (nes gadol haya sham), or
   נ → ג → ה → פ (nes gadol haya po), in that order around the dreidel.
   Account for rotation and viewpoint; a single visible face is N/A.
-- Show the 2024 and 2026 Gemini Free examples as historical benchmarks, both
-  Fail as assessed by the researcher. Report them separately from newly
-  collected standardized samples. Keep their screenshot in the local dataset.
 - Write casually and precisely. Avoid academic padding and invented findings.
 - Keep datasets, download metadata, database files, and exports out of Git.
 - Keep GitHub private until the user requests publication.

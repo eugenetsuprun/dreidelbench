@@ -71,8 +71,6 @@ def make_server(store, port=8787):
                         self.send(store.next_sample(parse_qs(parsed.query).get("uncertain") == ["1"]))
                     elif route == "/api/results":
                         self.send(store.report())
-                    elif route == "/api/historical":
-                        self.send(store.historical())
                     elif route == "/api/references":
                         self.send(store.references())
                     elif route == "/api/export":
@@ -83,13 +81,12 @@ def make_server(store, port=8787):
                             self.send(json.dumps(store.export(), ensure_ascii=False, indent=2), "application/octet-stream", filename="dreidelbench-audit.json")
                     else:
                         self.send({"error": "Not found"}, status=404)
-                elif route in ("/historical/gemini-2024-2026.png", "/reference/guided-dreidel.png"):
-                    source = (store.root / "historical" / "gemini-2024-2026.png" if route.startswith("/historical/")
-                              else store.root / "references" / "guided-dreidel.png")
+                elif route == "/reference/guided-dreidel.png":
+                    source = store.root / "references" / "guided-dreidel.png"
                     if source.is_file():
                         self.send(source.read_bytes(), "image/png")
                     else:
-                        self.send({"error": "Historical screenshot is not in this local dataset"}, status=404)
+                        self.send({"error": "Guided reference is not in this local dataset"}, status=404)
                 elif route.startswith("/image/"):
                     sample_id = route.removeprefix("/image/")
                     with store.connect() as db:

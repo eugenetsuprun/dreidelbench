@@ -90,68 +90,67 @@ $('import-selected').onclick = () => action(async () => {
 });
 $('copy').onclick = () => action(async () => { await navigator.clipboard.writeText('Generate a coloring page of a dreidel.'); message('Prompt copied.'); });
 
-for (const [key, label] of Object.entries(labels)) {
-  const row = el('div', null, 'criterion'); const title = el('label', label); title.htmlFor = 'score-' + key;
-  const select = el('select'); select.id = 'score-' + key; select.required = true;
-  for (const [value, name] of [['', 'Choose…'], ['pass', 'Pass'], ['fail', 'Fail'], ['unsure', 'Unsure'], ...(['arrangement', 'culture'].includes(key) ? [['na', 'N/A']] : [])]) {
-    const option = el('option', name); option.value = value; select.append(option);
-  }
-  row.append(title, select); $('criteria').append(row);
+const reasonBoxes = [...document.querySelectorAll('input[name="reason"]')];
+
+function showReasons(show) {
+  $('fail-fields').hidden = !show;
+  $('fail').setAttribute('aria-expanded', String(show));
+  if (show) reasonBoxes[0].focus();
 }
-function scores() { return Object.fromEntries(Object.keys(labels).map(key => [key, $('score-' + key).value])); }
+function updateFailButton() {
+  $('save-fail').disabled = !reasonBoxes.some(box => box.checked);
+}
+for (const box of reasonBoxes) box.onchange = updateFailButton;
+
 async function next() {
-  const data = await api('next' + ($('revisit').checked ? '?uncertain=1' : ''));
+  const data = await api('next');
   current = data.sample;
   lastReview = data.latest_review; $('undo').disabled = !lastReview;
-  $('progress').textContent = `${data.resolved} resolved / ${data.total} attributed · ${data.remaining} in queue`;
+  $('progress').textContent = `${data.resolved} reviewed / ${data.total}`;
   $('review-layout').hidden = !current; $('review-empty').hidden = !!current;
-  $('review-empty-text').textContent = data.unconfirmed ? 'Some sources still need confirmation in Import.' : 'Import new images, or include unsure samples to revisit them.';
-  $('review-image').removeAttribute('src');
-  if (current) $('review-image').src = '/image/' + current.id;
-  for (const key of Object.keys(labels)) $('score-' + key).value = '';
-  $('note').value = '';
+  $('review-empty-text').textContent = data.unconfirmed ? 'Some sources still need confirmation in Import.' : 'All attributed images have been reviewed.';
+  const image = $('review-image');
+  image.removeAttribute('src');
+  if (current) image.src = '/image/' + current.id;
+  $('review-form').reset();
+  showReasons(false);
+  updateFailButton();
 }
-async function saveReview() {
+
+async function saveReview(verdict) {
   if (!current) return;
   const image = $('review-image');
-  if (!image.complete || !image.naturalWidth) throw Error('Wait for the image to load. If it stays blank or broken, reload before scoring.');
-  const values = scores();
-  if (Object.values(values).some(v => !v)) throw Error('Score all four criteria before saving.');
-  const result = await api('review', {id: current.id, review_seq: current.review_seq, criteria: values, note: $('note').value, reviewer: $('reviewer').value});
-  lastReview = result.latest_review; $('undo').disabled = false;
-  message(`Saved: ${result.verdict}.`); await next();
+  if (!image.complete || !image.naturalWidth) throw Error('Wait for the image to load before scoring.');
+  const reasons = new Set(verdict === 'fail' ? reasonBoxes.filter(box => box.checked).map(box => box.value) : []);
+  if (verdict === 'fail' && !reasons.size) throw Error('Select at least one failure reason.');
+  const criteria = Object.fromEntries(Object.keys(labels).map(key => [key, reasons.has(key) ? 'fail' : 'pass']));
+  const result = await api('review', {id: current.id, review_seq: current.review_seq, criteria,
+    note: verdict === 'fail' ? $('note').value : '', reviewer: $('reviewer').value});
+  lastReview = result.latest_review;
+  message(`Saved ${result.verdict}.`);
+  await next();
 }
-$('review-form').onsubmit = event => { event.preventDefault(); action(saveReview); };
-$('all-pass').onclick = () => action(async () => {
-  if (Object.values(scores()).some(v => v === 'fail' || v === 'unsure')) throw Error('Save your selected scores, or clear them before choosing All pass.');
-  for (const key of Object.keys(labels)) if ($('score-' + key).value !== 'na') $('score-' + key).value = 'pass';
-  await saveReview();
-});
-$('unsure').onclick = () => {
-  for (const key of Object.keys(labels)) if (!$('score-' + key).value) $('score-' + key).value = 'unsure';
-  $('note').focus(); message('Add a short note, then save your scores.');
+$('review-form').onsubmit = event => {
+  event.preventDefault();
+  if (!$('fail-fields').hidden) action(() => saveReview('fail'));
 };
-$('revisit').onchange = () => action(next);
+$('pass').onclick = () => action(() => saveReview('pass'));
+$('fail').onclick = () => showReasons(true);
 $('undo').onclick = () => action(async () => {
   if (!lastReview) return;
-  await api('undo', {seq: lastReview.seq}); await next(); message('Last review undone. Its audit record is preserved.');
+  await api('undo', {seq: lastReview.seq}); await next(); message('Last review undone.');
 });
 document.addEventListener('keydown', event => {
-  if (event.repeat || $('evaluate').hidden || !current || event.ctrlKey || event.metaKey || event.altKey || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(event.target.tagName)) return;
+  if (event.repeat || $('evaluate').hidden || !current || event.ctrlKey || event.metaKey || event.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
   const key = event.key.toLowerCase();
-  if (['p', 'u', 'f', 'enter'].includes(key)) event.preventDefault();
-  if (key === 'p') $('all-pass').click();
-  if (key === 'u') $('unsure').click();
-  if (key === 'enter') action(saveReview);
-  if (key === 'f') {
-    const criterion = Object.keys(labels).find(k => !$('score-' + k).value);
-    if (criterion) { $('score-' + criterion).value = 'fail'; $('score-' + criterion).focus(); }
+  if (key === 'p' || key === 'f') {
+    event.preventDefault();
+    $(key === 'p' ? 'pass' : 'fail').click();
   }
 });
 function percent(value) { return value == null ? '—' : `${(value * 100).toFixed(1)}%`; }
 async function results() {
   const report = await api('results');
-  const historical = await api('historical');
   const references = await api('references');
   $('reference-examples').replaceChildren();
   for (const reference of references.examples) {
@@ -162,15 +161,6 @@ async function results() {
     } else figure.append(el('p', 'Reference image is not in this local dataset.'));
     $('reference-examples').append(figure);
   }
-  $('historical-rows').replaceChildren();
-  for (const example of historical.examples) {
-    const row = el('tr');
-    for (const value of [example.year, example.provider, example.tier, 'Fail', example.assessment]) cell(row, value);
-    $('historical-rows').append(row);
-  }
-  $('historical-image').hidden = !historical.image_available;
-  $('historical-missing').hidden = historical.image_available;
-  if (historical.image_available) $('historical-image').src = historical.image_url;
   $('result-summary').textContent = report.groups.length ? `${samples.length} images collected. ${report.unattributed} awaiting source confirmation.` : 'No attributed samples yet. Import images and confirm their sources to begin.';
   for (const id of ['result-rows', 'failure-rows', 'cohorts']) $(id).replaceChildren();
   const selected = $('gallery-filter').value;
@@ -178,7 +168,7 @@ async function results() {
   for (const g of report.groups) {
     const tr = el('tr'); cell(tr, g.provider); cell(tr, el('span', percent(g.pass_rate), 'rate'));
     cell(tr, g.ci95 ? g.ci95.map(percent).join(' – ') : '—');
-    for (const v of [`${g.pass} / ${g.resolved}`, g.unsure, g.outdated ? `${g.unreviewed} (${g.outdated} need current rubric)` : g.unreviewed, g.total]) cell(tr, v);
+    for (const v of [`${g.pass} / ${g.resolved}`, g.outdated ? `${g.unreviewed} (${g.outdated} need current rubric)` : g.unreviewed, g.total]) cell(tr, v);
     $('result-rows').append(tr);
     const failure = el('tr'); cell(failure, g.provider);
     for (const key of Object.keys(labels)) cell(failure, g.failures[key]);

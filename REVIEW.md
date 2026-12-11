@@ -1,7 +1,7 @@
 # Adversarial review
 
 Reviewed local imports, source attribution, scoring, undo, blinding, reports,
-exports, and the historical/reference displays. Fixes in this pass:
+exports, and the reference display. Fixes in this pass:
 
 | Problem | Fix |
 |---|---|

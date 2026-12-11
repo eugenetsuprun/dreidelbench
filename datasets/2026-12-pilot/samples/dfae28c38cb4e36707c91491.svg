@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" style="background-color: white;">
+  
+  <rect x="30" y="30" width="740" height="940" rx="20" fill="none" stroke="black" stroke-width="6" />
+  <rect x="44" y="44" width="712" height="912" rx="14" fill="none" stroke="black" stroke-width="2" stroke-dasharray="10,10" />
+
+  
+  <g stroke="black" stroke-width="3" fill="none">
+    
+    <polygon points="105,65 130,110 80,110" />
+    <polygon points="105,125 130,80 80,80" />
+    
+    <polygon points="695,65 720,110 670,110" />
+    <polygon points="695,125 720,80 670,80" />
+  </g>
+
+  
+  <text x="400" y="130" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-size="56" font-weight="bold" text-anchor="middle" fill="none" stroke="black" stroke-width="3" letter-spacing="4">HAPPY HANUKKAH!</text>
+
+  
+  <g stroke="black" stroke-linecap="round" stroke-linejoin="round" fill="white">
+    
+    
+    <path d="M 372 250 L 372 190 Q 372 175 387 175 L 413 175 Q 428 175 428 190 L 428 250 Z" stroke-width="6" />
+    
+    <line x1="372" y1="205" x2="428" y2="205" stroke-width="4" />
+
+    
+    <polygon points="400,220 550,285 400,350 250,285" stroke-width="6" />
+    
+    
+    <polygon points="250,285 400,350 400,580 250,515" stroke-width="6" />
+    
+    <polygon points="266,308 384,360 384,556 266,504" stroke-width="3" />
+
+    
+    <polygon points="400,350 550,285 550,515 400,580" stroke-width="6" />
+    
+    <polygon points="416,360 534,308 534,504 416,556" stroke-width="3" />
+
+    
+    <polygon points="250,515 400,580 400,720" stroke-width="6" />
+    <polygon points="550,515 400,580 400,720" stroke-width="6" />
+    
+    <circle cx="400" cy="722" r="8" stroke-width="5" />
+
+    
+    <g transform="translate(325, 435) skewY(23) scale(1.1)" stroke="black" stroke-width="5" fill="none">
+      <path d="M -15,-45 L 15,-45 L 15,35 L -22,35 L -22,22 L 2,22 L 2,-32 L -15,-32 Z" />
+    </g>
+
+    
+    <g transform="translate(475, 435) skewY(-23) scale(1.1)" stroke="black" stroke-width="5" fill="none">
+      <path d="M -18,-45 L 15,-45 L 15,12 L 25,35 L 11,35 L 3,17 L -18,35 L -25,24 L 0,4 L 0,-32 L -18,-32 Z" />
+    </g>
+  </g>
+
+  
+  <g stroke="black" stroke-width="4" fill="none" stroke-linecap="round">
+    <path d="M 190 360 Q 150 400 185 445" />
+    <path d="M 165 385 Q 135 410 160 440" stroke-width="3" />
+    <path d="M 610 360 Q 650 400 615 445" />
+    <path d="M 635 385 Q 665 410 640 440" stroke-width="3" />
+    
+    <path d="M 270 725 C 240 755, 560 755, 530 725" stroke-width="4" />
+    <path d="M 310 750 C 300 770, 500 770, 490 750" stroke-width="3" />
+  </g>
+
+  
+  <g stroke="black" stroke-width="5" fill="white">
+    
+    <ellipse cx="180" cy="830" rx="55" ry="30" />
+    <ellipse cx="180" cy="824" rx="55" ry="30" />
+    <ellipse cx="180" cy="824" rx="42" ry="21" stroke-width="2.5" />
+    
+    <polygon points="180,809 192,831 168,831" stroke-width="2" fill="none" />
+    <polygon points="180,839 192,817 168,817" stroke-width="2" fill="none" />
+
+    
+    <ellipse cx="620" cy="835" rx="55" ry="30" />
+    <ellipse cx="620" cy="829" rx="55" ry="30" />
+    <ellipse cx="620" cy="829" rx="42" ry="21" stroke-width="2.5" />
+    
+    <line x1="620" y1="815" x2="620" y2="841" stroke-width="2.5" />
+    <path d="M 605,820 Q 605,832 620,832 Q 635,832 635,820" stroke-width="2.5" fill="none" />
+    <path d="M 612,820 Q 612,827 620,827 Q 628,827 628,820" stroke-width="2.5" fill="none" />
+
+    
+    <ellipse cx="520" cy="875" rx="48" ry="25" />
+    <ellipse cx="520" cy="869" rx="48" ry="25" />
+    <ellipse cx="520" cy="869" rx="36" ry="17" stroke-width="2" />
+  </g>
+
+  
+  <g stroke="black" stroke-width="3" fill="white">
+    <path d="M 210 230 L 216 246 L 232 252 L 216 258 L 210 274 L 204 258 L 188 252 L 204 246 Z" />
+    <path d="M 590 210 L 595 224 L 609 229 L 595 234 L 590 248 L 585 234 L 571 229 L 585 224 Z" />
+    <path d="M 260 620 L 264 631 L 275 635 L 264 639 L 260 650 L 256 639 L 245 635 L 256 631 Z" />
+    <path d="M 550 610 L 554 621 L 565 625 L 554 629 L 550 640 L 546 629 L 535 625 L 546 621 Z" />
+  </g>
+</svg>
