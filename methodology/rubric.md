@@ -28,8 +28,9 @@ The benchmark's face order follows the phrase in order:
 
 Follow the sequence around the dreidel, allowing rotation of the object and
 accounting for the viewing angle. Rotation changes which face appears first;
-it doesn't change the cyclic sequence. Judge the faces on the object rather
-than treating screen left-to-right order as the face sequence.
+it doesn't change the cyclic sequence. Read the visible faces right to left.
+For example, when nun and gimel are the visible adjacent faces, nun belongs
+on the right and gimel on the left.
 
 Fail a visible contradiction. One visible face leaves the arrangement unassessed. The image can still pass if the visible letter
 is correct and legible and the cultural context is consistent. Judge only the faces you can see. Repeated letters on distinct faces also fail letter accuracy.

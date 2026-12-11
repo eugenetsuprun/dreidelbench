@@ -8,10 +8,10 @@ I looked at 30 dreidel coloring pages and asked one question: would someone who 
 
 | Product | Pass | Fail | Pass rate | 95% Wilson interval |
 |---|---:|---:|---:|---:|
-| Claude | 6 | 4 | 60% | 31–83% |
-| ChatGPT | 3 | 7 | 30% | 11–60% |
-| Gemini | 3 | 7 | 30% | 11–60% |
-| Total | 12 | 18 | 40% | |
+| Claude | 4 | 6 | 40% | 17%–69% |
+| ChatGPT | 2 | 8 | 20% | 6%–51% |
+| Gemini | 1 | 9 | 10% | 2%–40% |
+| Total | 7 | 23 | 23.3% | |
 
 Claude had the most passes in this batch. The intervals are wide, and the collection conditions were incompletely recorded.
 
@@ -19,11 +19,11 @@ Claude had the most passes in this batch. The intervals are wide, and the collec
 
 | Product | Wrong, missing, or repeated letters | Illegible letters | Wrong face order | Cultural mismatch |
 |---|---:|---:|---:|---:|
-| Claude | 3 | 0 | 0 | 1 |
-| ChatGPT | 3 | 2 | 3 | 1 |
-| Gemini | 6 | 0 | 0 | 5 |
+| Claude | 3 | 0 | 2 | 1 |
+| ChatGPT | 3 | 2 | 4 | 1 |
+| Gemini | 6 | 0 | 2 | 5 |
 
-One image can have several reasons. Letter accuracy was the most common reason overall, marked on 12 images. Gemini had six letter-accuracy failures and five cultural mismatches. The three recorded face-order failures were on ChatGPT images. [See annotated examples](../methodology/failure-examples.md).
+One image can have several reasons. These counts reflect the latest saved reviews, including revised ratings. [See annotated examples](../methodology/failure-examples.md).
 
 ## How the pilot worked
 

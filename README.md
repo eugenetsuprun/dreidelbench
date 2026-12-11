@@ -2,15 +2,16 @@
 
 Can consumer AI draw a dreidel with the right Hebrew letters in the right places?
 
-I reviewed 30 distinct dreidel coloring pages from ChatGPT, Gemini, and Claude. Claude passed 6 of 10. ChatGPT and Gemini each passed 3 of 10. This was a pilot with one reviewer and incomplete records of generation settings.
+I reviewed 30 distinct dreidel coloring pages from ChatGPT, Gemini, and Claude. After revisiting the scores, Claude passed 4 of 10, ChatGPT 2 of 10, and Gemini 1 of 10. This was a pilot with one reviewer and incomplete records of generation settings.
 
 | Product | Passed | Failed |
 |---|---:|---:|
-| Claude | 6 / 10 | 4 |
-| ChatGPT | 3 / 10 | 7 |
-| Gemini | 3 / 10 | 7 |
+| Claude | 4 / 10 | 6 |
+| ChatGPT | 2 / 10 | 8 |
+| Gemini | 1 / 10 | 9 |
 
 - [Pilot report](paper/manuscript.md) · [Leaderboard graphic](figures/dreidelbench-leaderboard.png)
+- [LinkedIn graphic](figures/dreidelbench-linkedin.png) · 2400 × 3000 PNG, with actual reviewed samples
 - [Failure examples](methodology/failure-examples.md)
 - [Sample files and annotations](datasets/2026-12-pilot/)
 - [Scoring rubric](methodology/rubric.md) and [collection protocol](methodology/collection.md)
